@@ -26,10 +26,10 @@ export default function OrdersPage() {
   const { orders, advanceOrderStatus } = useStore();
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-dvh bg-[#050505] text-white">
       <Navbar />
 
-      <section className="mx-auto max-w-5xl px-6 pt-28 pb-24 sm:px-10">
+      <section className="mx-auto max-w-5xl px-4 pt-24 pb-24 sm:px-10 sm:pt-28">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#00D6FF]">
@@ -69,11 +69,11 @@ export default function OrdersPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.06 }}
-                  className="overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0E] p-6 sm:p-8"
+                  className="overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0E] p-5 sm:p-8"
                 >
                   {/* Order Header */}
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
-                    <div className="flex flex-wrap items-center gap-6">
+                    <div className="flex flex-wrap items-center gap-4 sm:gap-6">
                       <div>
                         <p className="text-[10px] uppercase tracking-wider text-white/40">
                           Order ID

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Heart, ShoppingBag, Star, ArrowUpRight } from "lucide-react";
 import { Product } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
@@ -22,8 +22,16 @@ export default function ProductCard3D({
   );
   const { addToCart, toggleWishlist, isInWishlist, setCartOpen } = useStore();
   const wishlisted = isInWishlist(product.id);
+  const prefersReducedMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(false);
 
-  // 3D perspective tilt motion values
+  useEffect(() => {
+    setCanHover(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }, []);
+
+  const enableTilt = canHover && !prefersReducedMotion;
+
+  // 3D perspective tilt motion values (desktop pointer only)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const springConfig = { stiffness: 220, damping: 22 };
@@ -37,6 +45,7 @@ export default function ProductCard3D({
   );
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enableTilt) return;
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = (e.clientX - rect.left) / rect.width - 0.5;
@@ -66,12 +75,16 @@ export default function ProductCard3D({
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX,
-          rotateY,
-          transformStyle: "preserve-3d",
-        }}
-        className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0D0D11] to-[#050507] p-5 transition-colors duration-300 hover:border-[#00D6FF]/40 hover:shadow-[0_24px_64px_rgba(0,80,255,0.16)]"
+        style={
+          enableTilt
+            ? {
+                rotateX,
+                rotateY,
+                transformStyle: "preserve-3d",
+              }
+            : undefined
+        }
+        className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[#0D0D11] to-[#050507] p-4 sm:p-5 transition-colors duration-300 hover:border-[#00D6FF]/40 hover:shadow-[0_24px_64px_rgba(0,80,255,0.16)]"
       >
         {/* Top Row: Badge + Wishlist */}
         <div className="relative z-10 flex items-center justify-between">
@@ -105,7 +118,7 @@ export default function ProductCard3D({
         <Link
           href={`/products/${product.slug}`}
           className="relative my-4 block aspect-[4/3] overflow-hidden rounded-2xl border border-white/[0.06] bg-[#050505]"
-          style={{ transform: "translateZ(24px)" }}
+          style={enableTilt ? { transform: "translateZ(24px)" } : undefined}
         >
           <img
             src={product.image}
@@ -170,7 +183,7 @@ export default function ProductCard3D({
           </div>
 
           {/* Price + Add to Bag */}
-          <div className="mt-5 flex items-center justify-between border-t border-white/[0.07] pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
             <div>
               <span className="text-lg font-bold text-white">
                 ${product.price}

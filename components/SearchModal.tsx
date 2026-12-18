@@ -41,17 +41,17 @@ export default function SearchModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-20 left-1/2 z-[90] w-[92%] max-w-2xl -translate-x-1/2 overflow-hidden rounded-3xl border border-white/15 bg-[#0A0A0C] shadow-[0_32px_96px_rgba(0,0,0,0.85)]"
+            className="fixed top-4 sm:top-20 left-1/2 z-[90] w-[92%] max-w-2xl -translate-x-1/2 max-h-[calc(100dvh-2rem)] overflow-hidden rounded-3xl border border-white/15 bg-[#0A0A0C] shadow-[0_32px_96px_rgba(0,0,0,0.85)]"
           >
-            <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-              <Search className="h-4 w-4 text-[#00D6FF]" />
+            <div className="flex items-center gap-3 border-b border-white/10 px-4 sm:px-5 py-3.5 sm:py-4">
+              <Search className="h-4 w-4 shrink-0 text-[#00D6FF]" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search Sony headphones, earbuds, QN3e, LDAC..."
-                className="flex-1 bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-white placeholder:text-white/40 focus:outline-none"
               />
               <button
                 onClick={() => setSearchOpen(false)}
@@ -62,7 +62,7 @@ export default function SearchModal() {
               </button>
             </div>
 
-            <div className="max-h-[60vh] overflow-y-auto p-3">
+            <div className="max-h-[60dvh] overflow-y-auto p-3">
               {results.length === 0 ? (
                 <div className="py-12 text-center text-sm text-white/50">
                   No audio gear matching &ldquo;{query}&rdquo;.

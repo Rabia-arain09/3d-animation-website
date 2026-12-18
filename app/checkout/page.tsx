@@ -71,9 +71,9 @@ export default function CheckoutPage() {
 
   if (confirmedOrder) {
     return (
-      <main className="min-h-screen bg-[#050505] text-white">
+      <main className="min-h-dvh bg-[#050505] text-white">
         <Navbar />
-        <section className="mx-auto max-w-2xl px-6 pt-32 pb-24 text-center">
+        <section className="mx-auto max-w-2xl px-4 sm:px-6 pt-28 sm:pt-32 pb-24 text-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -139,10 +139,10 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-dvh bg-[#050505] text-white">
       <Navbar />
 
-      <section className="mx-auto max-w-6xl px-6 pt-28 pb-24 sm:px-10">
+      <section className="mx-auto max-w-6xl px-4 pt-24 pb-24 sm:px-10 sm:pt-28">
         <Link
           href="/products"
           className="inline-flex items-center gap-2 text-xs text-white/55 hover:text-[#00D6FF]"
@@ -363,7 +363,7 @@ export default function CheckoutPage() {
 
             {/* Right Summary */}
             <div className="lg:col-span-5">
-              <div className="sticky top-24 rounded-3xl border border-white/10 bg-[#0A0A0E] p-6 sm:p-8">
+              <div className="lg:sticky lg:top-24 rounded-3xl border border-white/10 bg-[#0A0A0E] p-5 sm:p-8">
                 <h2 className="text-base font-semibold">Order Summary</h2>
                 <div className="mt-5 space-y-3.5 max-h-72 overflow-y-auto pr-1">
                   {cart.map((item) => {
@@ -404,7 +404,7 @@ export default function CheckoutPage() {
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
                     placeholder="Promo code (SILENCE10)"
-                    className="flex-1 rounded-xl border border-white/10 bg-black/40 px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
+                    className="flex-1 min-w-0 rounded-xl border border-white/10 bg-black/40 px-3.5 py-2 text-base sm:text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
                   />
                   <button
                     type="button"

@@ -37,7 +37,7 @@ export default function ReviewsAndVipSection() {
   };
 
   return (
-    <section className="relative border-t border-white/[0.06] bg-[#08080A] py-24 px-6 sm:px-10">
+    <section className="relative border-t border-white/[0.06] bg-[#08080A] py-20 sm:py-24 px-4 sm:px-10">
       <div className="mx-auto max-w-6xl">
         {/* Press Acclaim */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -75,7 +75,7 @@ export default function ReviewsAndVipSection() {
         </div>
 
         {/* VIP Drop Newsletter */}
-        <div className="mt-16 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#050916] via-[#0A0A0E] to-[#050505] p-8 sm:p-12">
+        <div className="mt-14 sm:mt-16 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#050916] via-[#0A0A0E] to-[#050505] p-6 sm:p-12">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-lg">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#00D6FF]">
@@ -108,7 +108,7 @@ export default function ReviewsAndVipSection() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="flex-1 rounded-full border border-white/15 bg-black/50 px-5 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
+                  className="flex-1 rounded-full border border-white/15 bg-black/50 px-5 py-3 text-base sm:text-sm text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
                 />
                 <button
                   type="submit"

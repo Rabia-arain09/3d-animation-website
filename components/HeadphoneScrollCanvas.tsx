@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   motion,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -100,9 +101,7 @@ export default function HeadphoneScrollCanvas() {
     new Array(TOTAL_FRAMES).fill(null)
   );
   const currentFrameRef = useRef<number>(0);
-
-  const [loadedCount, setLoadedCount] = useState(0);
-  const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -147,10 +146,11 @@ export default function HeadphoneScrollCanvas() {
     }
     if (!img || !img.complete || img.naturalWidth === 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width === 0 || height === 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2);
 
     if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
       canvas.width = Math.floor(width * dpr);
@@ -175,7 +175,7 @@ export default function HeadphoneScrollCanvas() {
       drawH = height * 0.84;
       drawW = drawH * imgRatio;
     } else {
-      drawW = width * 0.88;
+      drawW = width * (width < 768 ? 0.92 : 0.88);
       drawH = drawW / imgRatio;
     }
 
@@ -197,8 +197,11 @@ export default function HeadphoneScrollCanvas() {
       }
     }
 
+    // On mobile, nudge headphones slightly upward during story beats so bottom copy stays legible
+    const shiftY = width < 768 && progressValue > 0.12 && progressValue < 0.86 ? -height * 0.1 : 0;
+
     const drawX = (width - drawW) / 2 + shiftX;
-    const drawY = (height - drawH) / 2;
+    const drawY = (height - drawH) / 2 + shiftY;
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -223,51 +226,76 @@ export default function HeadphoneScrollCanvas() {
     ctx.restore();
   };
 
-  // Preload all 121 frames cleanly
+  // Lazy background frame preloading without blocking initial render
   useEffect(() => {
     let isMounted = true;
-    let completed = 0;
 
-    // Prioritize key frames first (0, 30, 60, 90, 120), then the rest sequentially
-    const order: number[] = [];
-    const priority = [0, 1, 2, 30, 60, 90, 120];
-    priority.forEach((idx) => {
-      if (idx < TOTAL_FRAMES) order.push(idx);
-    });
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      if (!priority.includes(i)) order.push(i);
-    }
-
-    order.forEach((idx) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = getFramePath(idx);
-      img.onload = () => {
-        if (!isMounted) return;
-        imagesRef.current[idx] = img;
-        completed += 1;
-        setLoadedCount(completed);
-        if (idx === 0) {
-          setFirstFrameReady(true);
-          drawFrame(currentFrameRef.current);
-        } else if (idx === currentFrameRef.current) {
-          drawFrame(idx);
+    const loadFrame = (idx: number): Promise<void> =>
+      new Promise((resolve) => {
+        if (!isMounted || imagesRef.current[idx]) {
+          resolve();
+          return;
         }
-      };
-      img.onerror = () => {
-        if (!isMounted) return;
-        completed += 1;
-        setLoadedCount(completed);
-      };
-    });
+        const img = new Image();
+        img.decoding = "async";
+        img.src = getFramePath(idx);
+        img.onload = () => {
+          if (!isMounted) {
+            resolve();
+            return;
+          }
+          imagesRef.current[idx] = img;
+          if (idx === 0 || idx === currentFrameRef.current) {
+            drawFrame(currentFrameRef.current, smoothProgress.get());
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+      });
+
+    const preloadInBackground = async () => {
+      // Load hero frame immediately
+      await loadFrame(0);
+      if (!isMounted || prefersReducedMotion) return;
+
+      const isMobile = window.innerWidth < 768;
+      // On mobile, load every 2nd frame first for instant scrubbing without memory spikes, then fill gaps
+      const keyFrames = [30, 60, 90, 120];
+      await Promise.all(keyFrames.map((idx) => loadFrame(idx)));
+
+      const order: number[] = [];
+      const step = isMobile ? 2 : 1;
+      for (let i = 1; i < TOTAL_FRAMES; i += step) {
+        if (!keyFrames.includes(i)) order.push(i);
+      }
+      if (isMobile) {
+        for (let i = 2; i < TOTAL_FRAMES; i += 2) {
+          if (!keyFrames.includes(i)) order.push(i);
+        }
+      }
+
+      const batchSize = isMobile ? 3 : 6;
+      for (let i = 0; i < order.length; i += batchSize) {
+        if (!isMounted) break;
+        const batch = order.slice(i, i + batchSize);
+        await Promise.all(batch.map((idx) => loadFrame(idx)));
+      }
+    };
+
+    preloadInBackground();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   // Sync canvas rendering with smooth scroll progress
   useEffect(() => {
+    if (prefersReducedMotion) {
+      drawFrame(0, 0);
+      return;
+    }
+
     const unsubscribe = smoothProgress.on("change", (latest) => {
       const nextFrame = progressToFrameIndex(latest);
       currentFrameRef.current = nextFrame;
@@ -285,7 +313,7 @@ export default function HeadphoneScrollCanvas() {
       unsubscribe();
       window.removeEventListener("resize", handleResize);
     };
-  }, [smoothProgress]);
+  }, [smoothProgress, prefersReducedMotion]);
 
   const scrollToSpecs = () => {
     const el = document.getElementById("specs");
@@ -297,16 +325,14 @@ export default function HeadphoneScrollCanvas() {
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  const loadPercent = Math.round((loadedCount / TOTAL_FRAMES) * 100);
-
   return (
     <section
       id="scrollytelling"
       ref={containerRef}
-      className="relative h-[460vh] w-full bg-[#050505]"
+      className="relative h-[360svh] md:h-[460vh] w-full bg-[#050505]"
     >
       {/* Sticky full-viewport stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#050505]">
+      <div className="sticky top-0 h-dvh w-full overflow-hidden bg-[#050505]">
         {/* Subtle Sony deep blue radial ambient glow behind product */}
         <motion.div
           style={{ opacity: glowOpacity }}
@@ -329,20 +355,8 @@ export default function HeadphoneScrollCanvas() {
         {/* 121-frame Hardware-Accelerated HTML5 Canvas */}
         <canvas
           ref={canvasRef}
-          className={`h-full w-full block transition-opacity duration-700 ${
-            firstFrameReady ? "opacity-100" : "opacity-0"
-          }`}
+          className="h-full w-full block"
         />
-
-        {/* Minimalist Preloader Pill (auto-hides once ready) */}
-        {loadPercent < 100 && (
-          <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 -translate-x-1/2 flex items-center gap-3 rounded-full border border-white/10 bg-[#0A0A0C]/80 px-4 py-1.5 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#00D6FF] animate-pulse" />
-            <span className="text-[11px] font-medium tracking-wider text-white/60">
-              LOADING SEQUENCE {loadPercent}%
-            </span>
-          </div>
-        )}
 
         {/* ============================================================
             BEAT 1: HERO / INTRO (0% – 15% scroll)
@@ -351,19 +365,19 @@ export default function HeadphoneScrollCanvas() {
           progress={smoothProgress}
           range={[0, 0.02, 0.11, 0.16]}
           slideY={20}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-between pt-20 pb-14 px-6 text-center pointer-events-none"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-between pt-20 pb-10 sm:pb-14 px-5 sm:px-6 text-center pointer-events-none"
         >
           <div className="max-w-3xl">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#00D6FF]/85">
+            <p className="mb-2.5 sm:mb-3 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#00D6FF]/85">
               Flagship Wireless Noise Cancelling
             </p>
-            <h1 className="text-gradient-headline text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.03] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+            <h1 className="text-gradient-headline text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.05] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
               Sony WH&#8209;1000XM6
             </h1>
-            <p className="mt-4 text-xl sm:text-2xl font-medium tracking-tight text-white/90">
+            <p className="mt-3 sm:mt-4 text-lg sm:text-2xl font-medium tracking-tight text-white/90">
               Silence, perfected.
             </p>
-            <p className="mx-auto mt-3 max-w-lg text-sm sm:text-base font-normal leading-relaxed text-white/60">
+            <p className="mx-auto mt-2.5 sm:mt-3 max-w-lg text-xs sm:text-base font-normal leading-relaxed text-white/60">
               Flagship wireless noise cancelling, re&#8209;engineered for a world
               that never stops.
             </p>
@@ -376,7 +390,7 @@ export default function HeadphoneScrollCanvas() {
             </span>
             <div className="h-9 w-px overflow-hidden bg-white/15">
               <motion.div
-                animate={{ y: ["-100%", "100%"] }}
+                animate={prefersReducedMotion ? undefined : { y: ["-100%", "100%"] }}
                 transition={{
                   repeat: Infinity,
                   duration: 1.6,
@@ -396,23 +410,23 @@ export default function HeadphoneScrollCanvas() {
           range={[0.16, 0.22, 0.35, 0.41]}
           slideX={-36}
           slideY={0}
-          className="absolute inset-y-0 left-0 z-20 flex items-center px-6 sm:px-10 md:px-14 pointer-events-none"
+          className="absolute inset-y-0 left-0 right-0 md:right-auto z-20 flex items-end pb-8 md:pb-0 md:items-center px-5 sm:px-10 md:px-14 bg-gradient-to-t from-[#050505]/95 via-[#050505]/55 to-transparent md:bg-none pointer-events-none"
         >
-          <div className="max-w-xs sm:max-w-[340px]">
-            <div className="mb-3 flex items-center gap-2.5">
+          <div className="max-w-full sm:max-w-[340px]">
+            <div className="mb-2.5 sm:mb-3 flex items-center gap-2.5">
               <span className="h-px w-6 bg-gradient-to-r from-[#0050FF] to-[#00D6FF]" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#00D6FF]">
                 01 / Engineering Reveal
               </span>
             </div>
-            <h2 className="text-gradient-headline text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+            <h2 className="text-gradient-headline text-2xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
               Precision-engineered for silence.
             </h2>
-            <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="mt-3 sm:mt-4 text-xs sm:text-[15px] leading-relaxed text-white/75 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               Custom drivers, sealed acoustic chambers, and optimized airflow
               deliver studio-grade clarity.
             </p>
-            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="mt-2 sm:mt-3 hidden sm:block text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               Every component is tuned for balance, power, and comfort—hour after
               hour.
             </p>
@@ -427,29 +441,29 @@ export default function HeadphoneScrollCanvas() {
           range={[0.41, 0.47, 0.60, 0.66]}
           slideX={36}
           slideY={0}
-          className="absolute inset-y-0 right-0 z-20 flex items-center justify-end px-6 sm:px-10 md:px-14 pointer-events-none"
+          className="absolute inset-y-0 left-0 md:left-auto right-0 z-20 flex items-end pb-8 md:pb-0 md:items-center md:justify-end px-5 sm:px-10 md:px-14 bg-gradient-to-t from-[#050505]/95 via-[#050505]/55 to-transparent md:bg-none pointer-events-none"
         >
-          <div className="max-w-xs sm:max-w-[340px]">
-            <div className="mb-3 flex items-center gap-2.5">
+          <div className="max-w-full sm:max-w-[340px]">
+            <div className="mb-2.5 sm:mb-3 flex items-center gap-2.5">
               <span className="h-px w-6 bg-gradient-to-r from-[#0050FF] to-[#00D6FF]" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#00D6FF]">
                 02 / Adaptive Isolation
               </span>
             </div>
-            <h2 className="text-gradient-headline text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+            <h2 className="text-gradient-headline text-2xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
               Adaptive noise cancelling, redefined.
             </h2>
-            <ul className="mt-5 space-y-3 text-sm sm:text-[15px] text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
-              <li className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D6FF] shadow-[0_0_8px_#00D6FF]" />
+            <ul className="mt-3.5 sm:mt-5 space-y-2 sm:space-y-3 text-xs sm:text-[15px] text-white/75 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+              <li className="flex items-start gap-2.5 sm:gap-3">
+                <span className="mt-1.5 sm:mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D6FF] shadow-[0_0_8px_#00D6FF]" />
                 <span>Multi-microphone array listens in every direction.</span>
               </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0050FF] shadow-[0_0_8px_#0050FF]" />
+              <li className="flex items-start gap-2.5 sm:gap-3">
+                <span className="mt-1.5 sm:mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0050FF] shadow-[0_0_8px_#0050FF]" />
                 <span>Real-time noise analysis adjusts to your environment.</span>
               </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D6FF] shadow-[0_0_8px_#00D6FF]" />
+              <li className="flex items-start gap-2.5 sm:gap-3">
+                <span className="mt-1.5 sm:mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D6FF] shadow-[0_0_8px_#00D6FF]" />
                 <span>
                   Your music stays pure—planes, trains, and crowds fade away.
                 </span>
@@ -466,23 +480,23 @@ export default function HeadphoneScrollCanvas() {
           range={[0.66, 0.72, 0.81, 0.86]}
           slideX={-36}
           slideY={0}
-          className="absolute inset-y-0 left-0 z-20 flex items-center px-6 sm:px-10 md:px-14 pointer-events-none"
+          className="absolute inset-y-0 left-0 right-0 md:right-auto z-20 flex items-end pb-8 md:pb-0 md:items-center px-5 sm:px-10 md:px-14 bg-gradient-to-t from-[#050505]/95 via-[#050505]/55 to-transparent md:bg-none pointer-events-none"
         >
-          <div className="max-w-xs sm:max-w-[340px]">
-            <div className="mb-3 flex items-center gap-2.5">
+          <div className="max-w-full sm:max-w-[340px]">
+            <div className="mb-2.5 sm:mb-3 flex items-center gap-2.5">
               <span className="h-px w-6 bg-gradient-to-r from-[#0050FF] to-[#00D6FF]" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#00D6FF]">
                 03 / Acoustic Fidelity
               </span>
             </div>
-            <h2 className="text-gradient-headline text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+            <h2 className="text-gradient-headline text-2xl sm:text-4xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
               Immersive, lifelike sound.
             </h2>
-            <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="mt-3 sm:mt-4 text-xs sm:text-[15px] leading-relaxed text-white/75 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               High-performance drivers unlock detail, depth, and texture in
               every track.
             </p>
-            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="mt-2 sm:mt-3 hidden sm:block text-sm sm:text-[15px] leading-relaxed text-white/70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               AI-enhanced upscaling restores clarity to compressed audio, so
               every note feels alive.
             </p>
@@ -496,32 +510,32 @@ export default function HeadphoneScrollCanvas() {
           progress={smoothProgress}
           range={[0.86, 0.92, 1, 1]}
           slideY={24}
-          className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-12 sm:pb-16 px-6 text-center"
+          className="absolute inset-0 z-20 flex flex-col items-center justify-end pb-10 sm:pb-16 px-5 sm:px-6 text-center"
         >
           <div className="max-w-xl">
-            <h2 className="text-gradient-headline text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)]">
+            <h2 className="text-gradient-headline text-2xl sm:text-5xl font-bold tracking-tight leading-[1.08] drop-shadow-[0_4px_28px_rgba(0,0,0,0.95)]">
               Hear everything. Feel nothing else.
             </h2>
-            <p className="mt-3 text-base sm:text-lg font-normal text-white/80 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-lg font-normal text-white/80 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
               WH&#8209;1000XM6. Designed for focus, crafted for comfort.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-5 sm:mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 onClick={scrollToBuy}
-                className="btn-sony-gradient rounded-full px-7 py-3 text-sm font-semibold tracking-wide text-white drop-shadow-sm"
+                className="btn-sony-gradient rounded-full px-6 sm:px-7 py-3 text-xs sm:text-sm font-semibold tracking-wide text-white drop-shadow-sm"
               >
                 Experience WH&#8209;1000XM6
               </button>
               <button
                 onClick={scrollToSpecs}
-                className="rounded-full border border-white/15 bg-[#050505]/70 px-6 py-3 text-sm font-medium text-white/85 backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/[0.08] hover:text-white"
+                className="rounded-full border border-white/15 bg-[#050505]/70 px-5 sm:px-6 py-3 text-xs sm:text-sm font-medium text-white/85 backdrop-blur-md transition-all hover:border-white/35 hover:bg-white/[0.08] hover:text-white"
               >
                 See full specs
               </button>
             </div>
 
-            <p className="mt-5 text-xs tracking-wide text-white/50 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+            <p className="mt-4 sm:mt-5 text-[11px] sm:text-xs tracking-wide text-white/50 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               Engineered for airports, offices, and everything in between.
             </p>
           </div>

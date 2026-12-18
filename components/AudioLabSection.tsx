@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Plane, Building2, Music, Ear, Sliders } from "lucide-react";
 
 type AncModeId = "studio" | "flight" | "city" | "ambient";
@@ -65,6 +65,7 @@ export default function AudioLabSection() {
   const [activeMode, setActiveMode] = useState<AncMode>(ANC_MODES[1]);
   const [eq, setEq] = useState<number[]>([72, 60, 68, 76, 82]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -74,10 +75,12 @@ export default function AudioLabSection() {
 
     let animId = 0;
     let t = 0;
+    let isVisible = true;
 
-    const render = () => {
-      const dpr = window.devicePixelRatio || 1;
+    const drawWave = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
       const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       if (canvas.width !== Math.floor(rect.width * dpr)) {
         canvas.width = Math.floor(rect.width * dpr);
         canvas.height = Math.floor(rect.height * dpr);
@@ -152,17 +155,38 @@ export default function AudioLabSection() {
       }
       ctx.stroke();
       ctx.shadowBlur = 0;
+    };
 
-      t += 0.025;
+    const render = () => {
+      if (isVisible) {
+        drawWave();
+        t += 0.025;
+      }
       animId = requestAnimationFrame(render);
     };
 
+    if (prefersReducedMotion) {
+      drawWave();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
     animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [activeMode, eq]);
+    return () => {
+      cancelAnimationFrame(animId);
+      observer.disconnect();
+    };
+  }, [activeMode, eq, prefersReducedMotion]);
 
   return (
-    <section className="relative border-t border-white/[0.06] bg-[#050507] py-24 px-6 sm:px-10">
+    <section className="relative border-t border-white/[0.06] bg-[#050507] py-20 sm:py-24 px-4 sm:px-10">
       <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -194,7 +218,7 @@ export default function AudioLabSection() {
 
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Mode Selector + Canvas */}
-          <div className="lg:col-span-8 rounded-3xl border border-white/10 bg-[#0A0A0E] p-6">
+          <div className="lg:col-span-8 rounded-3xl border border-white/10 bg-[#0A0A0E] p-4 sm:p-6">
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {ANC_MODES.map((mode) => {
                 const Icon = mode.icon;
@@ -244,7 +268,7 @@ export default function AudioLabSection() {
           </div>
 
           {/* Right: 5-Band EQ */}
-          <div className="lg:col-span-4 flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0A0A0E] p-6">
+          <div className="lg:col-span-4 flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0A0A0E] p-4 sm:p-6">
             <div>
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/85">
@@ -277,12 +301,13 @@ export default function AudioLabSection() {
                     min={15}
                     max={100}
                     value={eq[idx]}
+                    aria-label={`${band} EQ band`}
                     onChange={(e) => {
                       const next = [...eq];
                       next[idx] = Number(e.target.value);
                       setEq(next);
                     }}
-                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10 accent-[#00D6FF]"
+                    className="eq-slider w-full cursor-pointer bg-white/10 accent-[#00D6FF]"
                   />
                 </div>
               ))}

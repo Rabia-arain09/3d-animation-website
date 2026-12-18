@@ -14,10 +14,10 @@ export default function WishlistPage() {
   const saved = PRODUCTS.filter((p) => wishlist.includes(p.id));
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-dvh bg-[#050505] text-white">
       <Navbar />
 
-      <section className="mx-auto max-w-6xl px-6 pt-28 pb-24 sm:px-10">
+      <section className="mx-auto max-w-6xl px-4 pt-24 pb-24 sm:px-10 sm:pt-28">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#00D6FF]">

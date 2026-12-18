@@ -11,7 +11,7 @@ export default function FeaturedLineupSection() {
   const featured = PRODUCTS.slice(0, 3);
 
   return (
-    <section className="relative border-t border-white/[0.06] bg-[#050505] py-24 px-6 sm:px-10">
+    <section className="relative border-t border-white/[0.06] bg-[#050505] py-20 sm:py-24 px-4 sm:px-10">
       <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

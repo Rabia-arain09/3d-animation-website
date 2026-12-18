@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { MotionConfig } from "framer-motion";
 import { StoreProvider } from "@/context/StoreContext";
 import CartDrawer from "@/components/CartDrawer";
 import WishlistDrawer from "@/components/WishlistDrawer";
@@ -13,12 +14,14 @@ export default function StoreShell({
   children: React.ReactNode;
 }) {
   return (
-    <StoreProvider>
-      {children}
-      <CartDrawer />
-      <WishlistDrawer />
-      <SearchModal />
-      <ToastNotification />
-    </StoreProvider>
+    <MotionConfig reducedMotion="user">
+      <StoreProvider>
+        {children}
+        <CartDrawer />
+        <WishlistDrawer />
+        <SearchModal />
+        <ToastNotification />
+      </StoreProvider>
+    </MotionConfig>
   );
 }

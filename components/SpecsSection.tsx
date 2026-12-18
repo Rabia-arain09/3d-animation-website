@@ -73,7 +73,7 @@ export default function SpecsSection() {
   return (
     <section
       id="specs"
-      className="relative border-t border-white/[0.06] bg-[#0A0A0C] py-24 sm:py-32 px-6 sm:px-10"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-[#0A0A0C] py-20 sm:py-32 px-4 sm:px-10"
     >
       {/* Subtle radial accent */}
       <div
@@ -143,7 +143,7 @@ export default function SpecsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-20 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#050815] via-[#050505] to-[#0A0A0C] p-8 sm:p-12 shadow-[0_32px_96px_rgba(0,0,0,0.65)]"
+          className="mt-16 sm:mt-20 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#050815] via-[#050505] to-[#0A0A0C] p-6 sm:p-12 shadow-[0_32px_96px_rgba(0,0,0,0.65)]"
         >
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-xl">

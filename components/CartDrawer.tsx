@@ -70,7 +70,7 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed top-0 right-0 bottom-0 z-[80] flex w-full max-w-md flex-col border-l border-white/10 bg-[#08080A] text-white shadow-2xl"
+            className="fixed top-0 right-0 bottom-0 z-[80] flex h-dvh w-full max-w-md flex-col border-l border-white/10 bg-[#08080A] text-white shadow-2xl"
             aria-label="Shopping Bag"
           >
             {/* Header */}
@@ -233,14 +233,14 @@ export default function CartDrawer() {
               <div className="border-t border-white/[0.08] bg-[#050507] p-6 space-y-4">
                 {/* Promo Code */}
                 <form onSubmit={handleApplyPromo} className="flex gap-2">
-                  <div className="relative flex-1">
+                  <div className="relative flex-1 min-w-0">
                     <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
                     <input
                       type="text"
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value)}
                       placeholder="Promo code (try SILENCE10)"
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2 pl-9 pr-3 text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF]/50 focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2 pl-9 pr-3 text-base sm:text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF]/50 focus:outline-none"
                     />
                   </div>
                   <button

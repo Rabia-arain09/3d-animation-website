@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import {
   ArrowLeft,
   Heart,
@@ -36,8 +36,16 @@ export default function ProductDetailPage() {
 
   const { addToCart, toggleWishlist, isInWishlist, setCartOpen } = useStore();
   const wishlisted = isInWishlist(product.id);
+  const prefersReducedMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(false);
 
-  // 3D interactive showcase tilt
+  useEffect(() => {
+    setCanHover(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }, []);
+
+  const enableTilt = canHover && !prefersReducedMotion;
+
+  // 3D interactive showcase tilt (desktop pointer only)
   const boxRef = useRef<HTMLDivElement>(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -55,6 +63,7 @@ export default function ProductDetailPage() {
     product.colorways[0];
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!enableTilt) return;
     const rect = boxRef.current?.getBoundingClientRect();
     if (!rect) return;
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
@@ -62,10 +71,10 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-dvh bg-[#050505] text-white">
       <Navbar />
 
-      <div className="mx-auto max-w-6xl px-6 pt-24 pb-24 sm:px-10">
+      <div className="mx-auto max-w-6xl px-4 pt-24 pb-24 sm:px-10">
         <Link
           href="/products"
           className="inline-flex items-center gap-2 text-xs text-white/55 transition-colors hover:text-[#00D6FF]"
@@ -85,7 +94,11 @@ export default function ProductDetailPage() {
                 mx.set(0);
                 my.set(0);
               }}
-              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+              style={
+                enableTilt
+                  ? { rotateX, rotateY, transformStyle: "preserve-3d" }
+                  : undefined
+              }
               className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0E] p-4 shadow-[0_32px_96px_rgba(0,0,0,0.75)]"
             >
               <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#050505]">
@@ -105,7 +118,10 @@ export default function ProductDetailPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between px-2 text-[11px] text-white/50">
-                <span>Interactive 3D Perspective — Move cursor to inspect</span>
+                <span className="hidden sm:inline">
+                  Interactive 3D Perspective — Move cursor to inspect
+                </span>
+                <span className="sm:hidden">Product Showcase</span>
                 <span className="text-[#00D6FF]">{selectedColor}</span>
               </div>
             </motion.div>
@@ -233,7 +249,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Guarantees */}
-            <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-6 text-[11px] text-white/60">
+            <div className="mt-8 grid grid-cols-1 gap-3 border-t border-white/[0.08] pt-6 text-[11px] text-white/60 sm:grid-cols-3">
               <div className="flex items-center gap-2">
                 <Truck className="h-4 w-4 text-[#00D6FF]" />
                 Free Express Shipping

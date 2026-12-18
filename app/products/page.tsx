@@ -49,10 +49,10 @@ export default function ProductsPage() {
   const compareModels = PRODUCTS.slice(0, 3);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
+    <main className="min-h-dvh bg-[#050505] text-white">
       <Navbar />
 
-      <section className="mx-auto max-w-6xl px-6 pt-28 pb-20 sm:px-10">
+      <section className="mx-auto max-w-6xl px-4 pt-24 pb-20 sm:px-10 sm:pt-28">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -96,7 +96,7 @@ export default function ProductsPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter models..."
-                className="w-full sm:w-56 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
+                className="w-full sm:w-56 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-9 pr-4 text-base sm:text-xs text-white placeholder:text-white/35 focus:border-[#00D6FF] focus:outline-none"
               />
             </div>
 

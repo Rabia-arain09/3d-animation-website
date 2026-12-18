@@ -103,18 +103,18 @@ export default function Navbar() {
             : "bg-transparent border-b border-transparent"
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-8">
           {/* Left: Brand Title */}
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-left focus:outline-none"
+            className="group flex shrink-0 items-center gap-2 sm:gap-2.5 text-left focus:outline-none"
             aria-label="Sony WH-1000XM6 Home"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/50 transition-colors group-hover:text-white/80">
+            <span className="hidden min-[380px]:inline text-[11px] font-semibold uppercase tracking-[0.22em] text-white/50 transition-colors group-hover:text-white/80">
               SONY
             </span>
-            <span className="h-3 w-px bg-white/15" />
-            <span className="text-sm font-medium tracking-tight text-white/90 transition-colors group-hover:text-white">
+            <span className="hidden min-[380px]:inline h-3 w-px bg-white/15" />
+            <span className="text-xs sm:text-sm font-medium tracking-tight text-white/90 transition-colors group-hover:text-white">
               WH&#8209;1000XM6
             </span>
           </Link>
@@ -153,7 +153,7 @@ export default function Navbar() {
           </nav>
 
           {/* Right: Actions (Theme, Search, Wishlist, Cart, Buy) */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Theme Switcher */}
             <div className="relative">
               <button
@@ -270,7 +270,7 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="fixed top-14 left-0 right-0 z-40 border-b border-white/10 bg-[#070709]/95 px-6 py-5 backdrop-blur-xl md:hidden"
+            className="fixed top-14 left-0 right-0 z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-white/10 bg-[#070709]/95 px-6 py-5 backdrop-blur-xl md:hidden"
           >
             <div className="flex flex-col gap-3">
               {NAV_ITEMS.map((item) => (

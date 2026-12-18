@@ -36,7 +36,7 @@ export default function WishlistDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed top-0 right-0 bottom-0 z-[80] flex w-full max-w-md flex-col border-l border-white/10 bg-[#08080A] text-white shadow-2xl"
+            className="fixed top-0 right-0 bottom-0 z-[80] flex h-dvh w-full max-w-md flex-col border-l border-white/10 bg-[#08080A] text-white shadow-2xl"
             aria-label="Wishlist"
           >
             <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
