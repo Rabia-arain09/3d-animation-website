@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background-color: #050505;
+  color: #ffffff;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+body {
+  background-color: #050505;
+  color: rgba(255, 255, 255, 0.9);
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ===========================
+   MIDNIGHT SAPPHIRE THEME
+   =========================== */
+html[data-theme="sapphire"],
+html[data-theme="sapphire"] body {
+  background-color: #040814;
+  color: #eef4ff;
+}
+
+html[data-theme="sapphire"] main,
+html[data-theme="sapphire"] section:not(#scrollytelling),
+html[data-theme="sapphire"] footer {
+  background-color: #040814 !important;
+}
+
+html[data-theme="sapphire"] .bg-\[\#0A0A0C\],
+html[data-theme="sapphire"] .bg-\[\#0A0A0E\],
+html[data-theme="sapphire"] .bg-\[\#08080A\],
+html[data-theme="sapphire"] .bg-\[\#08080B\],
+html[data-theme="sapphire"] .bg-\[\#050507\] {
+  background-color: #081228 !important;
+}
+
+/* ===========================
+   PLATINUM SILVER (LIGHT) THEME
+   =========================== */
+html[data-theme="platinum"] {
+  color-scheme: light;
+}
+
+html[data-theme="platinum"],
+html[data-theme="platinum"] body {
+  background-color: #f2f4f8;
+  color: #0f172a;
+}
+
+html[data-theme="platinum"] main,
+html[data-theme="platinum"] section:not(#scrollytelling),
+html[data-theme="platinum"] footer,
+html[data-theme="platinum"] aside {
+  background-color: #f2f4f8 !important;
+  color: #0f172a !important;
+}
+
+/* Keep the 3D Hero Canvas section dark so the 3D frames blend seamlessly */
+html[data-theme="platinum"] #scrollytelling {
+  background-color: #050505 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="platinum"] header {
+  background-color: rgba(242, 244, 248, 0.84) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="platinum"] .bg-\[\#0A0A0C\],
+html[data-theme="platinum"] .bg-\[\#0A0A0E\],
+html[data-theme="platinum"] .bg-\[\#08080A\],
+html[data-theme="platinum"] .bg-\[\#08080B\],
+html[data-theme="platinum"] .bg-\[\#050507\],
+html[data-theme="platinum"] .bg-\[\#050505\]\/80,
+html[data-theme="platinum"] .from-\[\#0D0D11\],
+html[data-theme="platinum"] .to-\[\#050507\] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white,
+html[data-theme="platinum"] footer .text-white,
+html[data-theme="platinum"] aside .text-white,
+html[data-theme="platinum"] header .text-white,
+html[data-theme="platinum"] header .text-white\/90,
+html[data-theme="platinum"] header .text-white\/70,
+html[data-theme="platinum"] header .text-white\/50 {
+  color: #0f172a !important;
+}
+
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/85,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/80,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/75,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/70,
+html[data-theme="platinum"] aside .text-white\/85,
+html[data-theme="platinum"] aside .text-white\/70 {
+  color: #334155 !important;
+}
+
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/65,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/60,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/55,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/50,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/45,
+html[data-theme="platinum"] section:not(#scrollytelling) .text-white\/40,
+html[data-theme="platinum"] footer .text-white\/60,
+html[data-theme="platinum"] footer .text-white\/50,
+html[data-theme="platinum"] footer .text-white\/45,
+html[data-theme="platinum"] footer .text-white\/35,
+html[data-theme="platinum"] aside .text-white\/60,
+html[data-theme="platinum"] aside .text-white\/50 {
+  color: #64748b !important;
+}
+
+html[data-theme="platinum"] section:not(#scrollytelling) .border-white\/10,
+html[data-theme="platinum"] section:not(#scrollytelling) .border-white\/15,
+html[data-theme="platinum"] section:not(#scrollytelling) .border-white\/\[0\.06\],
+html[data-theme="platinum"] section:not(#scrollytelling) .border-white\/\[0\.07\],
+html[data-theme="platinum"] section:not(#scrollytelling) .border-white\/\[0\.08\],
+html[data-theme="platinum"] footer .border-white\/\[0\.06\],
+html[data-theme="platinum"] aside .border-white\/10,
+html[data-theme="platinum"] aside .border-white\/\[0\.08\] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html[data-theme="platinum"] section:not(#scrollytelling) .text-gradient-headline {
+  background: linear-gradient(180deg, #0f172a 30%, #0050ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="platinum"] .btn-sony-gradient {
+  background: linear-gradient(135deg, #0050ff, #0284c7) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* Custom ultra-minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 214, 255, 0.45);
+}
+
+/* Editorial gradient headline utility: white -> subtle cyan at bottom */
+.text-gradient-headline {
+  background: linear-gradient(180deg, #ffffff 35%, #bfefff 82%, #00d6ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle gradient border button */
+.btn-sony-gradient {
+  position: relative;
+  background: linear-gradient(135deg, rgba(0, 80, 255, 0.22), rgba(0, 214, 255, 0.12));
+  border: 1px solid rgba(0, 214, 255, 0.42);
+  box-shadow: 0 0 24px rgba(0, 80, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-sony-gradient:hover {
+  background: linear-gradient(135deg, rgba(0, 80, 255, 0.42), rgba(0, 214, 255, 0.24));
+  border-color: rgba(0, 214, 255, 0.8);
+  box-shadow: 0 0 36px rgba(0, 214, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
